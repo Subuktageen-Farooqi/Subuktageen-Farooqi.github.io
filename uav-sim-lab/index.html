@@ -41,7 +41,7 @@
     <main id="workspace">
       <div class="notice" id="notice" role="status" hidden></div>
       <section class="workspace-view" id="view-mission" aria-label="Mission control">
-        <div class="experiment-bar"><div><span class="small-square"></span><strong id="run-source">REFERENCE EXPERIMENT</strong><span id="run-summary">Obstacle Pursuit / Seed 7 / 60 s</span></div><div class="bar-actions"><button id="history-button" class="text-button">RUN HISTORY</button><button id="export-json" class="text-button">EXPORT EXPERIMENT</button><button id="export-csv" class="text-button">CSV</button></div></div>
+        <div class="experiment-bar"><div><span class="small-square"></span><strong id="run-source">REFERENCE EXPERIMENT</strong><span id="run-summary">Obstacle Pursuit / Seed 7 / 60 s</span></div><div class="bar-actions"><button form="mission-form" type="submit" id="run-top" class="primary launch-button">RUN SIMULATION</button><button id="history-button" class="text-button">RUN HISTORY</button><button id="export-json" class="text-button">EXPORT EXPERIMENT</button><button id="export-csv" class="text-button">CSV</button></div></div>
         <div class="metrics-strip">
           <article><span>ESTIMATION RMSE</span><strong id="metric-error">—</strong><small>Position estimate vs. ground truth</small></article>
           <article><span>DETECTION AVAILABILITY</span><strong id="metric-availability">—</strong><small>Valid sensor observations</small></article>
