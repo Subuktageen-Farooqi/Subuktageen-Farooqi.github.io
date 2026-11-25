@@ -53,6 +53,7 @@ $("disconnect-button").addEventListener("click",()=>disconnect());
 
 function setView(view){if(!["mission","perception","evaluation","edge","deployment","architecture"].includes(view))view="mission";state.view=view;document.querySelectorAll(".workspace-view").forEach(section=>section.hidden=section.id!==`view-${view}`);document.querySelectorAll("[data-view]").forEach(button=>{const active=button.dataset.view===view;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");});history.replaceState(null,"",`#${view}`);if(view!=="mission")pause();else{renderFrame();renderAnalysis();}loadRemoteView();}
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.view)));
+window.addEventListener("hashchange",()=>setView(location.hash.slice(1)));
 
 function fillForm(config){const form=$("mission-form");for(const input of form.elements){if(!(input.name in config))continue;if(input.type==="checkbox")input.checked=Boolean(config[input.name]);else input.value=config[input.name];}updateRangeOutputs();}
 function updateRangeOutputs(){document.querySelectorAll("#mission-form input[type=range]").forEach(input=>{const output=input.closest("label").querySelector("output");output.textContent=`${Number(input.value)}${input.dataset.unit?` ${input.dataset.unit}`:""}`;});}
