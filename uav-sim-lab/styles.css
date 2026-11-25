@@ -29,12 +29,12 @@ h1 span,.section-intro h2 span,dialog h2 span{color:var(--orange)}
 .hardware-stamp strong{font:700 33px/1.2 var(--display);white-space:nowrap}
 .source-disconnect{position:absolute;right:-5px;top:-6px;width:30px;height:30px;padding:7px;display:grid;place-items:center;color:var(--muted)}
 .source-disconnect svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.5;fill:none}
-.workspace-nav{display:flex;border-top:1px solid var(--strong);border-bottom:1px solid var(--strong);align-items:stretch;gap:7px}
+.workspace-nav{display:flex;border-top:1px solid var(--strong);border-bottom:1px solid var(--strong);align-items:stretch;gap:7px;overflow-x:auto;scrollbar-width:thin}
 .workspace-nav button{position:relative;padding:15px 20px;font:700 19px var(--display);letter-spacing:.6px;color:var(--muted);white-space:nowrap}
 .workspace-nav button:first-child{padding-left:0;padding-right:25px}
 .workspace-nav button.active{color:var(--ink)}
 .workspace-nav button.active:after{content:'';position:absolute;height:3px;background:var(--orange);left:0;right:0;bottom:-1px}
-.nav-context{margin-left:auto;display:flex;align-items:center;font:11px var(--mono);letter-spacing:1px;color:var(--muted);white-space:nowrap}
+.nav-context{margin-left:auto;padding-left:16px;display:flex;align-items:center;flex-shrink:0;font:11px var(--mono);letter-spacing:1px;color:var(--muted);white-space:nowrap}
 .experiment-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;font:11px var(--mono);color:var(--muted);flex-wrap:wrap}
 .experiment-bar>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .experiment-bar strong{color:var(--ink);font-weight:400;font-size:11px;letter-spacing:1px}
@@ -166,6 +166,20 @@ tr:last-child td{border-bottom:0}
 .runtime-details{margin-top:20px;padding-bottom:20px}
 .runtime-details p{margin:22px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .runtime-details>button{margin-left:22px}
+.edge-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.5fr);gap:20px;align-items:start}
+.edge-target-fields{padding:22px}.edge-target-fields label{margin:0}.edge-target-fields select{width:100%;font-size:13px}
+.edge-empty{padding:28px 22px;display:flex;align-items:flex-start;flex-direction:column;gap:15px}
+.edge-empty h3{font:700 28px var(--display)}.edge-empty p{font-size:14px;line-height:1.8;color:var(--muted)}
+.edge-artifacts-panel{overflow:hidden}.edge-artifacts-panel td:last-child{white-space:nowrap}
+.edge-artifact-files{margin:0 22px 20px;font:12px/1.8 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.edge-benchmark-panel,.edge-workflow{margin-top:20px}
+.edge-benchmark-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:24px 22px}
+.edge-benchmark-metrics span{font:11px var(--mono);color:var(--muted)}.edge-benchmark-metrics strong{display:block;font:700 34px var(--display);margin-top:8px}
+.edge-report{margin:0 22px 22px}.edge-report pre{font:12px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+.edge-command{padding:20px 22px 0;min-width:0}.edge-command p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.edge-command pre{margin:0;background:var(--bg);border:1px solid var(--border);padding:16px;overflow-x:auto;font:12px/1.7 var(--mono)}
+.edge-command code{font:inherit}.edge-workflow{padding-bottom:22px}.edge-workflow-note{margin:18px 22px 0}
+@media(max-width:900px){.edge-grid{grid-template-columns:minmax(0,1fr)}}
 .architecture-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .architecture-grid article{padding:27px}
 .architecture-grid h3{font:700 30px var(--display);margin-bottom:20px;color:var(--orange)}

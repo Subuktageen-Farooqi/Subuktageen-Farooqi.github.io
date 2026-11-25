@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0d0b09">
   <meta name="description" content="GPS-denied UAV autonomy research. Configure reproducible simulations, inspect state estimation, and run on-demand GPU perception.">
   <title>UAV Sim Lab / Subuk</title>
-  <link rel="stylesheet" href="./styles.css?v=20261125d">
+  <link rel="stylesheet" href="./styles.css?v=20261125e">
   <script src="./config.js"></script>
   <script src="./vendor/plotly.min.js" defer></script>
-  <script type="module" src="./app.js?v=20261125d"></script>
+  <script type="module" src="./app.js?v=20261125e"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Skip to workspace</a>
@@ -29,6 +29,7 @@
       <button class="active" data-view="mission" aria-current="page">MISSION CONTROL</button>
       <button data-view="perception">PERCEPTION LAB</button>
       <button data-view="evaluation">MODEL EVALUATION</button>
+      <button data-view="edge">EDGE DEPLOYMENT</button>
       <button data-view="deployment">COMPUTE</button>
       <button data-view="architecture">ARCHITECTURE</button>
       <span class="nav-context">LAB / UAV-01</span>
@@ -102,6 +103,57 @@
       </section>
 
       <section class="workspace-view" id="view-evaluation" hidden aria-label="Model evaluation"><div class="section-intro"><p class="eyebrow">EVIDENCE BEFORE CLAIMS</p><h2>MEASURE WHAT MATTERS<span>.</span></h2><p>Accuracy metrics are loaded from actual labeled model evaluations.</p></div><div id="evaluation-content" class="panel empty-state"><h3>NO EVALUATION LOADED</h3><p>Connect compute to load stored evaluations. Metrics remain unmeasured until validation has been run.</p><button class="outline" data-connect>CONNECT COMPUTE</button></div></section>
+
+      <section class="workspace-view" id="view-edge" hidden aria-label="Edge deployment">
+        <div class="section-intro"><p class="eyebrow">MODEL EXPORT / HARDWARE TARGETS</p><h2>EDGE DEPLOYMENT<span>.</span></h2><p>Inspect trained model artifacts and select a deployment target. Additional hardware is listed for selection; its packaging integration will be added later.</p></div>
+        <div class="edge-grid">
+          <section class="panel edge-target-panel">
+            <div class="panel-heading"><h3>TARGET HARDWARE</h3></div>
+            <div class="edge-target-fields">
+              <label>Deployment target<select id="edge-target">
+                <optgroup label="NVIDIA Jetson">
+                  <option value="jetson-nano">NVIDIA Jetson Nano</option>
+                  <option value="jetson-orin">NVIDIA Jetson Orin</option>
+                  <option value="jetson-orin-nx" selected>NVIDIA Jetson Orin NX 16 GB</option>
+                  <option value="jetson-agx-orin-industrial">NVIDIA Jetson AGX Orin Industrial</option>
+                </optgroup>
+                <optgroup label="Raspberry Pi">
+                  <option value="raspberry-pi-5">Raspberry Pi 5</option>
+                  <option value="raspberry-pi-cm4">Raspberry Pi Compute Module 4 (CM4)</option>
+                  <option value="raspberry-pi-cm5">Raspberry Pi Compute Module 5 (CM5)</option>
+                </optgroup>
+                <optgroup label="Qualcomm Dragonwing">
+                  <option value="qualcomm-qrb5156">Qualcomm Dragonwing QRB5156</option>
+                  <option value="qualcomm-qc-s8550">Qualcomm Dragonwing QC S8550</option>
+                </optgroup>
+                <optgroup label="Vision accelerators">
+                  <option value="hailo-8">Hailo-8 / NPU modules</option>
+                  <option value="luxonis-oak">Luxonis OAK</option>
+                  <option value="google-coral">Google Coral</option>
+                </optgroup>
+                <optgroup label="AMD Xilinx">
+                  <option value="versal-vc1902">AMD Xilinx Versal AI Core VC1902</option>
+                </optgroup>
+              </select></label>
+              <p class="form-note" id="edge-target-note">Existing ONNX / TensorRT command-line workflow.</p>
+            </div>
+          </section>
+          <section class="panel edge-artifacts-panel">
+            <div class="panel-heading"><h3>MODEL ARTIFACTS</h3><span>LAB INVENTORY</span></div>
+            <div id="edge-artifacts"><div class="edge-empty"><p>Connect compute to inspect PyTorch, ONNX, and TensorRT artifacts.</p><button class="outline" data-connect>CONNECT COMPUTE</button></div></div>
+          </section>
+        </div>
+        <section class="panel edge-benchmark-panel"><div class="panel-heading"><h3>TARGET BENCHMARK</h3><span>STORED REPORT</span></div><div id="edge-benchmark"><div class="edge-empty"><h3>NO BENCHMARK LOADED</h3><p>Connect compute to inspect stored device measurements.</p></div></div></section>
+        <section class="panel edge-workflow">
+          <div class="panel-heading"><h3>COMMAND-LINE WORKFLOW</h3><span>EXISTING TOOLS</span></div>
+          <div class="edge-command"><p>Export portable ONNX on your workstation</p><pre><code>python -m deployment.jetson_orin_nx.export_onnx --model path/to/best.pt --imgsz 640 --device cpu</code></pre></div>
+          <div id="edge-jetson-commands">
+            <div class="edge-command"><p>Build TensorRT on the Jetson Orin NX</p><pre><code>python -m deployment.jetson_orin_nx.build_tensorrt --model best.onnx --precision fp16</code></pre></div>
+            <div class="edge-command"><p>Benchmark on the target device</p><pre><code>python -m deployment.jetson_orin_nx.benchmark --model artifacts/edge/jetson_orin_nx/model_fp16.engine --source validation.mp4</code></pre></div>
+            <p class="form-note edge-workflow-note">Build TensorRT engines on the target device. INT8 needs representative calibration data and accuracy validation. Stored benchmark reports appear above after syncing them to lab compute.</p>
+          </div>
+        </section>
+      </section>
 
       <section class="workspace-view" id="view-deployment" hidden aria-label="Compute runtime"><div class="section-intro"><p class="eyebrow">STATIC INTERFACE / ELASTIC COMPUTE</p><h2>THE RIGHT COMPUTE<span>.</span></h2><p>The interface runs on GitHub Pages. Simulation uses CPU; image and video inference use an on-demand NVIDIA L40S.</p></div><div class="compute-grid"><article class="panel compute-card"><span class="eyebrow">INTERFACE</span><h3>GITHUB PAGES</h3><p>Static HTML, CSS, and JavaScript.<br>Your workspace lives at /uav-sim-lab/.</p><strong>NO GPU REQUIRED</strong></article><article class="panel compute-card"><span class="eyebrow">SIMULATION</span><h3>CPU RUNTIME</h3><p>Validated Python requests.<br>Kalman estimation, FSM, and A* planning.</p><strong>REPRODUCIBLE / SEEDED</strong></article><article class="panel compute-card"><span class="eyebrow">PERCEPTION</span><h3>NVIDIA L40S</h3><p>48 GB VRAM. CUDA inference.<br>Allocated only for submitted media.</p><strong>SCALES TO ZERO</strong></article></div><div class="panel runtime-details"><div class="panel-heading"><h3>RUNTIME CONNECTION</h3><span id="runtime-state">DISCONNECTED</span></div><p id="runtime-details">Connect using your lab access code to inspect the backend.</p><button class="outline" data-connect>CONNECT COMPUTE</button><button id="disconnect-button" class="text-button">DISCONNECT</button></div></section>
 

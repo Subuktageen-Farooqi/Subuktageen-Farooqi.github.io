@@ -2,7 +2,7 @@ import {request, rememberAccess, hasAccess} from "./api.js";
 import {drawMap, draw3D, drawAnalysis} from "./graphics.js?v=20261125c";
 
 const $ = id => document.getElementById(id);
-const state = {run:null,reference:null,cursor:0,playing:false,lastTick:0,dimension:"2d",analysis:"timeline",view:"mission",connected:false,pending:null,comparison:null,layers:{truth:true,detections:true,estimate:true,prediction:true,trails:true,standoff:true,path:true}};
+const state = {run:null,reference:null,cursor:0,playing:false,lastTick:0,dimension:"2d",analysis:"timeline",view:"mission",connected:false,pending:null,comparison:null,edge:null,layers:{truth:true,detections:true,estimate:true,prediction:true,trails:true,standoff:true,path:true}};
 const fmt = (value,digits=1,unit="") => value===null||value===undefined||!Number.isFinite(Number(value)) ? "—" : `${Number(value).toFixed(digits)}${unit}`;
 function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
 function notice(message,error=false){$("notice").textContent=message;$("notice").classList.toggle("error",error);$("notice").hidden=!message;}
@@ -26,12 +26,13 @@ function updateConnection(runtime){
   $("runtime-details").textContent=`CPU simulation available · Python ${runtime.python} · ${runtime.model_count} model(s) · ${name} perception allocated on demand.`;
 }
 function disconnect(showNotice=true){
-  state.connected=false;state.pending=null;rememberAccess("");
+  state.connected=false;state.pending=null;state.edge=null;rememberAccess("");
   $("compute-source").hidden=true;$("connect-button").hidden=false;
   $("compute-gpu").textContent="";$("compute-vram").textContent="";
   $("runtime-state").textContent="DISCONNECTED";
   $("runtime-details").textContent="Connect using your lab access code to inspect the backend.";
   $("access-code").value="";
+  renderEdgeDeployment();
   if(showNotice)notice("Disconnected. The reference replay remains available.");
 }
 function openConnection(){if(!$("connect-dialog").open)$("connect-dialog").showModal();setTimeout(()=>$("access-code").focus(),0);}
@@ -50,7 +51,7 @@ $("connect-form").addEventListener("submit",async event=>{
 });
 $("disconnect-button").addEventListener("click",()=>disconnect());
 
-function setView(view){if(!["mission","perception","evaluation","deployment","architecture"].includes(view))view="mission";state.view=view;document.querySelectorAll(".workspace-view").forEach(section=>section.hidden=section.id!==`view-${view}`);document.querySelectorAll("[data-view]").forEach(button=>{const active=button.dataset.view===view;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");});history.replaceState(null,"",`#${view}`);if(view!=="mission")pause();else{renderFrame();renderAnalysis();}loadRemoteView();}
+function setView(view){if(!["mission","perception","evaluation","edge","deployment","architecture"].includes(view))view="mission";state.view=view;document.querySelectorAll(".workspace-view").forEach(section=>section.hidden=section.id!==`view-${view}`);document.querySelectorAll("[data-view]").forEach(button=>{const active=button.dataset.view===view;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");});history.replaceState(null,"",`#${view}`);if(view!=="mission")pause();else{renderFrame();renderAnalysis();}loadRemoteView();}
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.view)));
 
 function fillForm(config){const form=$("mission-form");for(const input of form.elements){if(!(input.name in config))continue;if(input.type==="checkbox")input.checked=Boolean(config[input.name]);else input.value=config[input.name];}updateRangeOutputs();}
@@ -97,13 +98,46 @@ $("history-button").addEventListener("click",()=>requireConnection(()=>busy($("h
 
 async function loadModels(){const models=await request("/api/models");$("model-select").replaceChildren();if(!models.length)$("model-select").append(new Option("No model weights available",""));for(const model of models)$("model-select").append(new Option(`${model.name} / ${model.format}`,model.id));}
 async function loadEvaluations(){const evaluations=await request("/api/evaluations");const container=$("evaluation-content");container.replaceChildren();if(!evaluations.length){container.classList.add("empty-state");container.append(el("h3","NOT MEASURED"),el("p","No labeled evaluation artifacts are stored. Run training.evaluate with the detector and labeled validation data to generate real accuracy metrics."));return;}container.classList.remove("empty-state");for(const evaluation of evaluations){const title=el("div",undefined,"panel-heading");title.append(el("h3",evaluation.name));container.append(title);const keys=[["mAP50","map50"],["mAP50–95","map50_95"],["Precision","precision"],["Recall","recall"],["F1","f1"]];container.append(table(keys.map(k=>k[0]),[keys.map(k=>fmt(evaluation.metrics[k[1]],3))]));const summary=el("details");summary.append(el("summary","MEASURED METADATA"));const pre=el("pre",JSON.stringify(evaluation.metrics,null,2));pre.style.cssText="white-space:pre-wrap;padding:20px;font-size:12px;overflow-wrap:anywhere";summary.append(pre);container.append(summary);}}
-async function loadRemoteView(){if(!state.connected)return;try{if(state.view==="perception")await loadModels();if(state.view==="evaluation")await loadEvaluations();}catch(error){errorMessage(error);}}
+function renderEdgeDeployment(){
+  const target=$("edge-target").value;
+  const existing=target==="jetson-orin-nx";
+  $("edge-target-note").textContent=existing?"Existing ONNX / TensorRT command-line workflow.":"Target listed for selection. Hardware packaging integration is pending.";
+  $("edge-jetson-commands").hidden=!existing;
+  const artifacts=$("edge-artifacts");
+  if(state.edge){
+    const names={PT:"PyTorch weights",ONNX:"Portable ONNX",ENGINE:"TensorRT engine"};
+    artifacts.replaceChildren(table(["ARTIFACT","STATUS","FILES"],state.edge.artifacts.map(item=>[names[item.format]||item.format,item.count?"AVAILABLE":"MISSING",String(item.count)])));
+    const note=el("p","Inventory shows stored files. An engine must be validated on its target device.","edge-artifact-files");
+    artifacts.append(note);
+  }else{
+    const empty=el("div",undefined,"edge-empty");
+    empty.append(el("p",state.connected?"Loading model artifact inventory…":"Connect compute to inspect PyTorch, ONNX, and TensorRT artifacts."));
+    if(!state.connected){const button=el("button","CONNECT COMPUTE","outline");button.addEventListener("click",openConnection);empty.append(button);}
+    artifacts.replaceChildren(empty);
+  }
+  const container=$("edge-benchmark");
+  const benchmark=state.edge?.benchmark_target===target?state.edge.benchmark:null;
+  if(benchmark){
+    const metrics=el("div",undefined,"edge-benchmark-metrics");
+    for(const [label,value] of [["P50 LATENCY",fmt(benchmark.p50_ms,1," ms")],["P95 LATENCY",fmt(benchmark.p95_ms,1," ms")],["THROUGHPUT",fmt(benchmark.fps,1," FPS")]]){const item=el("div");item.append(el("span",label),el("strong",value));metrics.append(item);}
+    const details=el("details",undefined,"edge-report");details.append(el("summary","MEASURED REPORT"),el("pre",JSON.stringify(benchmark,null,2)));
+    container.replaceChildren(metrics,details);
+  }else{
+    const empty=el("div",undefined,"edge-empty");empty.append(el("h3","NO BENCHMARK LOADED"));
+    empty.append(el("p",!existing?"No device measurements are loaded for this target.":state.connected?"Run the existing benchmark on the target device and sync its report to lab compute. Latency, FPS, power, and temperature remain unmeasured here.":"Connect compute to inspect stored device measurements."));
+    container.replaceChildren(empty);
+  }
+}
+$("edge-target").addEventListener("change",renderEdgeDeployment);
+async function loadEdgeDeployment(){renderEdgeDeployment();const status=await request("/api/edge-deployment");if(!state.connected)return;state.edge=status;renderEdgeDeployment();}
+async function loadRemoteView(){if(!state.connected)return;try{if(state.view==="perception")await loadModels();if(state.view==="evaluation")await loadEvaluations();if(state.view==="edge")await loadEdgeDeployment();}catch(error){errorMessage(error);}}
 $("media-file").addEventListener("change",event=>{$("upload-name").textContent=event.target.files[0]?.name||"JPG, PNG, WEBP, MP4, MOV, AVI · 200 MB max.";});
 $("perception-form").addEventListener("submit",event=>{event.preventDefault();const file=$("media-file").files[0];if(!file)return;if(file.size>200*1024*1024){notice("Please choose a file smaller than 200 MB.",true);return;}requireConnection(()=>busy($("perception-button"),"RUNNING L40S INFERENCE…",async()=>{if(!$("model-select").value)await loadModels();const form=new FormData($("perception-form"));form.set("tracking",String($("perception-form").elements.tracking.checked));if(!form.get("model_id"))throw new Error("No detector is available. Add model weights before running perception.");notice("Starting GPU perception. The first request may take longer while compute initializes.");const result=await request("/api/perception",{method:"POST",body:form,timeout:600000});$("perception-empty").hidden=true;$("perception-preview").src=result.preview;$("perception-preview").hidden=false;const metrics=$("perception-metrics");metrics.hidden=false;metrics.replaceChildren();for(const [label,value] of [["ACTUAL GPU",result.gpu],["P50 INFERENCE",fmt(result.latency_p50_ms,1," ms")],["P95 INFERENCE",fmt(result.latency_p95_ms,1," ms")],["FRAMES PROCESSED",result.frames_processed]]){const item=el("div");item.append(el("span",label),el("strong",String(value)));metrics.append(item);}const rows=result.rows.map(row=>[row.class_name||"No detection",fmt(row.confidence,2),fmt(row.azimuth_deg,1,"°"),fmt(row.elevation_deg,1,"°"),row.track_id??"—",row.frame??0]);const holder=$("perception-table");holder.hidden=false;holder.replaceChildren(table(["CLASS","CONFIDENCE","AZIMUTH","ELEVATION","TRACK ID","FRAME"],rows));const button=el("button","EXPORT OBSERVATIONS / CSV","outline");button.style.margin="15px";button.addEventListener("click",()=>download("perception-observations.csv",toCSV(result.rows),"text/csv"));holder.append(button);notice(`Perception completed on ${result.gpu}. ${result.frames_processed} frame(s) processed. Monocular metric range is unavailable.`);}));});
 
 async function initialize(){
   $("source-link").href=window.LAB_CONFIG.sourceUrl;
   updateRangeOutputs();
+  renderEdgeDeployment();
   const requested=location.hash.slice(1);
   if(requested)setView(requested);
   try{const response=await fetch("./reference-run.json");if(!response.ok)throw new Error("Reference experiment could not be loaded.");state.reference=await response.json();setRun(state.reference);}
