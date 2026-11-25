@@ -12,11 +12,32 @@ function toCSV(rows){if(!rows.length)return "";const keys=Object.keys(rows[0]);c
 function table(headers,rows){const t=el("table"),head=el("thead"),tr=el("tr");headers.forEach(h=>tr.append(el("th",h)));head.append(tr);t.append(head);const body=el("tbody");rows.forEach(values=>{const row=el("tr");values.forEach(v=>row.append(el("td",v)));body.append(row);});t.append(body);return t;}
 async function busy(button,label,action){const original=button.innerHTML;button.disabled=true;button.textContent=label;try{return await action();}catch(error){errorMessage(error);}finally{button.innerHTML=original;button.disabled=false;}}
 
-function updateConnection(runtime){state.connected=true;$("connection-label").textContent="COMPUTE CONNECTED";$("connection-dot").classList.add("connected");$("runtime-state").textContent="API CONNECTED";$("runtime-details").textContent=`CPU simulation available · Python ${runtime.python} · ${runtime.model_count} model(s) · NVIDIA ${runtime.configured_gpu} perception allocated on demand.`;}
-function disconnect(showNotice=true){state.connected=false;rememberAccess("");$("connection-label").textContent="CONNECT COMPUTE";$("connection-dot").classList.remove("connected");$("runtime-state").textContent="DISCONNECTED";$("runtime-details").textContent="Connect using your lab access code to inspect the backend.";$("access-code").value="";if(showNotice)notice("Disconnected. The reference replay remains available.");}
+function updateConnection(runtime){
+  const gpu=runtime.configured_gpu;
+  const name=gpu?(/^(NVIDIA|AMD|INTEL)\b/i.test(gpu)?gpu:`NVIDIA ${gpu}`):"GPU UNAVAILABLE";
+  const memory=Number(runtime.configured_gpu_vram_gb);
+  const vram=Number.isFinite(memory)&&memory>0?`${memory} GB`:"VRAM UNAVAILABLE";
+  state.connected=true;
+  $("compute-gpu").textContent=name;
+  $("compute-vram").textContent=`${vram} · ${String(runtime.perception||"on demand").toUpperCase()}`;
+  $("compute-source").hidden=false;
+  $("connect-button").hidden=true;
+  $("runtime-state").textContent="API CONNECTED";
+  $("runtime-details").textContent=`CPU simulation available · Python ${runtime.python} · ${runtime.model_count} model(s) · ${name} perception allocated on demand.`;
+}
+function disconnect(showNotice=true){
+  state.connected=false;state.pending=null;rememberAccess("");
+  $("compute-source").hidden=true;$("connect-button").hidden=false;
+  $("compute-gpu").textContent="";$("compute-vram").textContent="";
+  $("runtime-state").textContent="DISCONNECTED";
+  $("runtime-details").textContent="Connect using your lab access code to inspect the backend.";
+  $("access-code").value="";
+  if(showNotice)notice("Disconnected. The reference replay remains available.");
+}
 function openConnection(){if(!$("connect-dialog").open)$("connect-dialog").showModal();setTimeout(()=>$("access-code").focus(),0);}
 function requireConnection(action){if(state.connected){action();return;}state.pending=action;openConnection();}
-$("connect-button").addEventListener("click",()=>{if(state.connected){setView("deployment");return;}openConnection();});
+$("connect-button").addEventListener("click",openConnection);
+$("header-disconnect-button").addEventListener("click",()=>{disconnect();$("connect-button").focus();});
 document.querySelectorAll("[data-connect]").forEach(button=>button.addEventListener("click",openConnection));
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>button.closest("dialog").close()));
 $("connect-dialog").addEventListener("close",()=>{if(!state.connected)state.pending=null;});

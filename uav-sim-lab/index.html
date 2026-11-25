@@ -6,27 +6,23 @@
   <meta name="theme-color" content="#0d0b09">
   <meta name="description" content="GPS-denied UAV autonomy research. Configure reproducible simulations, inspect state estimation, and run on-demand GPU perception.">
   <title>UAV Sim Lab / Subuk</title>
-  <link rel="stylesheet" href="./styles.css?v=20261125c">
+  <link rel="stylesheet" href="./styles.css?v=20261125d">
   <script src="./config.js"></script>
   <script src="./vendor/plotly.min.js" defer></script>
-  <script type="module" src="./app.js?v=20261125c"></script>
+  <script type="module" src="./app.js?v=20261125d"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Skip to workspace</a>
   <div class="site-wrap">
-    <header class="masthead">
-      <a class="wordmark" href="./" aria-label="UAV Sim Lab home">
-        <svg viewBox="0 0 42 40" aria-hidden="true"><path d="M2 8 20 17 40 2 30 21 38 37 21 28 3 39 12 21Z" fill="currentColor"/><path d="m17 19 7-6 4 9-7 5Z" fill="#0d0b09"/></svg>
-        <span>SUBUK<span class="brand-slash">/</span><b>RESEARCH</b></span>
-      </a>
-      <div class="masthead-meta">GPS-DENIED AUTONOMY<span>SIMULATION ENVIRONMENT</span></div>
-      <button class="connect-button" id="connect-button"><span class="status-square" id="connection-dot"></span><span id="connection-label">CONNECT COMPUTE</span></button>
-    </header>
-
     <section class="intro" aria-label="Laboratory introduction">
-      <div><p class="eyebrow">ESTIMATION / PERCEPTION / AUTONOMY</p><h1>UAV SIM LAB<span>.</span></h1></div>
-      <div class="intro-copy"><p>Track through uncertainty.<br>Understand every decision.</p><span>Deterministic scenarios. Relative sensing.<br>Safe-standoff observation.</span></div>
-      <div class="hardware-stamp"><span>PERCEPTION COMPUTE</span><strong>NVIDIA L40S</strong><span>48 GB · ON DEMAND</span></div>
+      <div><h1>UAV SIM LAB<span>.</span></h1><p class="intro-subtitle">SIMULATION ENVIRONMENT FOR GPS DENIED UAV AUTONOMY</p></div>
+      <div class="compute-slot" aria-live="polite">
+        <section class="hardware-stamp" id="compute-source" aria-label="Connected perception compute" hidden>
+          <span>PERCEPTION COMPUTE</span><strong id="compute-gpu"></strong><span id="compute-vram"></span>
+          <button class="source-disconnect" id="header-disconnect-button" type="button" aria-label="Disconnect compute" title="Disconnect compute"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+        </section>
+        <button class="connect-button" id="connect-button" type="button"><span class="status-square" aria-hidden="true"></span><span>CONNECT COMPUTE</span></button>
+      </div>
     </section>
 
     <nav class="workspace-nav" aria-label="Lab workspaces">
