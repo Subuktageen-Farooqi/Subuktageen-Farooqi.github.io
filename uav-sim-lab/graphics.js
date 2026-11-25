@@ -27,7 +27,7 @@ export function drawMap(canvas, run, cursor, layers) {
   function cross(px,py,stroke,size=5){if(!finite(px)||!finite(py))return;ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x(px)-size,y(py));ctx.lineTo(x(px)+size,y(py));ctx.moveTo(x(px),y(py)-size);ctx.lineTo(x(px),y(py)+size);ctx.stroke();}
   if(layers.truth){ctx.strokeStyle=color.orange;ctx.lineWidth=2;ctx.strokeRect(x(row.true_target_x)-5,y(row.true_target_y)-5,10,10);}
   if(layers.estimate)cross(row.estimated_target_x,row.estimated_target_y,color.ink,6);
-  if(layers.prediction)cross(row.predicted_target_x,row.predicted_target_y,color.purple,5);
+  if(layers.prediction&&finite(row.estimated_target_x))cross(row.predicted_target_x,row.predicted_target_y,color.purple,5);
   ctx.save();ctx.translate(x(row.uav_x),y(row.uav_y));ctx.rotate(-Math.PI/4);ctx.fillStyle=color.cyan;ctx.fillRect(-4,-4,8,8);ctx.strokeStyle=color.cyan;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(10,0);ctx.moveTo(0,-10);ctx.lineTo(0,10);ctx.stroke();ctx.restore();
   ctx.textAlign="left";ctx.font="10px 'IBM Plex Mono', monospace";ctx.fillStyle=color.cyan;ctx.fillText("UAV",x(row.uav_x)+13,y(row.uav_y)-9);
   if(layers.truth){ctx.fillStyle=color.orange;ctx.fillText("TARGET",x(row.true_target_x)+10,y(row.true_target_y)-10);}
@@ -39,6 +39,7 @@ function boxMesh(obstacle,index){const [a,b,c,d]=obstacle.bounds,h=obstacle.heig
 export function draw3D(element,run,cursor,layers){
   if(!window.Plotly||element.hidden)return;
   const cfg=run.config,row=run.samples[cursor],samples=run.samples.slice(0,cursor+1);
+  const initialized=finite(row.estimated_target_x)&&finite(row.estimated_target_y);
   const traces=run.obstacles.map(boxMesh);
   function trail(x,y,z,name,lineColor,visible){traces.push({type:"scatter3d",mode:"lines",x:visible?samples.map(r=>r[x]):[],y:visible?samples.map(r=>r[y]):[],z:visible?samples.map(()=>z):[],name,line:{color:lineColor,width:4},showlegend:false,hoverinfo:"skip"});}
   function point(px,py,z,name,pointColor,visible,symbol="square"){traces.push({type:"scatter3d",mode:"markers",x:visible?[px]:[],y:visible?[py]:[],z:visible?[z]:[],name,marker:{color:pointColor,size:5,symbol},showlegend:false,hovertemplate:`${name}<extra></extra>`});}
@@ -48,9 +49,9 @@ export function draw3D(element,run,cursor,layers){
   point(row.uav_x,row.uav_y,cfg.uav_altitude,"UAV",color.cyan,true,"diamond");
   point(row.true_target_x,row.true_target_y,cfg.target_altitude,"Ground truth",color.orange,layers.truth);
   point(row.estimated_target_x,row.estimated_target_y,cfg.target_altitude+.4,"Estimate",color.ink,layers.estimate,"cross");
-  point(row.predicted_target_x,row.predicted_target_y,cfg.target_altitude+.8,"Prediction",color.purple,layers.prediction,"x");
+  point(row.predicted_target_x,row.predicted_target_y,cfg.target_altitude+.8,"Prediction",color.purple,layers.prediction&&initialized,"x");
   const theta=Array.from({length:65},(_,i)=>2*Math.PI*i/64);
-  traces.push({type:"scatter3d",mode:"lines",x:layers.standoff?theta.map(t=>row.estimated_target_x+cfg.desired_standoff*Math.cos(t)):[],y:layers.standoff?theta.map(t=>row.estimated_target_y+cfg.desired_standoff*Math.sin(t)):[],z:theta.map(()=>.2),line:{color:"#f4efe866",width:2,dash:"dash"},showlegend:false,hoverinfo:"skip"});
+  traces.push({type:"scatter3d",mode:"lines",x:layers.standoff&&initialized?theta.map(t=>row.estimated_target_x+cfg.desired_standoff*Math.cos(t)):[],y:layers.standoff&&initialized?theta.map(t=>row.estimated_target_y+cfg.desired_standoff*Math.sin(t)):[],z:layers.standoff&&initialized?theta.map(()=>.2):[],line:{color:"#f4efe866",width:2,dash:"dash"},showlegend:false,hoverinfo:"skip"});
   const valid=samples.filter((r,i)=>r.detection_valid&&i%3===0);
   traces.push({type:"scatter3d",mode:"markers",x:layers.detections?valid.map(r=>r.detection_x):[],y:layers.detections?valid.map(r=>r.detection_y):[],z:valid.map(()=>cfg.target_altitude+.6),marker:{color:"#f4efe877",size:2},showlegend:false,hoverinfo:"skip"});
   if(layers.path&&cursor===run.samples.length-1)traces.push({type:"scatter3d",mode:"lines",x:run.path.map(p=>p[0]),y:run.path.map(p=>p[1]),z:run.path.map(()=>.2),line:{color:color.purple,width:4,dash:"dash"},name:"Final A* path",showlegend:false});

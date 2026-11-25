@@ -1,5 +1,5 @@
 import {request, rememberAccess, hasAccess} from "./api.js";
-import {drawMap, draw3D, drawAnalysis} from "./graphics.js";
+import {drawMap, draw3D, drawAnalysis} from "./graphics.js?v=20261125c";
 
 const $ = id => document.getElementById(id);
 const state = {run:null,reference:null,cursor:0,playing:false,lastTick:0,dimension:"2d",analysis:"timeline",view:"mission",connected:false,pending:null,comparison:null,layers:{truth:true,detections:true,estimate:true,prediction:true,trails:true,standoff:true,path:true}};
@@ -39,6 +39,7 @@ function formConfig(){const form=$("mission-form"),body={};for(const input of fo
 function metric(id,value,digits,unit){const element=$(id);element.replaceChildren(document.createTextNode(fmt(value,digits)),el("em",unit));}
 function setRun(run,{fill=true,play=false}={}){
   pause();state.run=run;state.cursor=run.samples.length-1;state.comparison=null;
+  $("comparison-results").replaceChildren();
   $("run-source").textContent=run.source==="bundled_reference"?"REFERENCE EXPERIMENT":"COMPUTED EXPERIMENT";
   $("run-summary").textContent=`${run.config.scenario} / Seed ${run.config.seed} / ${run.config.duration} s`;
   metric("metric-error",run.metrics.estimation_rmse,2,"m");metric("metric-availability",run.metrics.detection_availability,1,"%");metric("metric-standoff",run.metrics.percent_time_inside_standoff_band,1,"%");metric("metric-travel",run.metrics.total_uav_travel_distance,1,"m");
