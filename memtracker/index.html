@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e0d">
+  <title>MemTracker · Subuktageen Farooqi</title>
+  <link rel="icon" href="../portfolio-assets/monogram.png" type="image/png">
+  <link rel="stylesheet" href="../portfolio-assets/styles.css">
+  <link rel="stylesheet" href="../portfolio-assets/project-pages.css">
+  <script defer src="../portfolio-assets/event-filter.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="wordmark" href="../"><span class="monogram" aria-hidden="true">SF</span><span>Subuktageen Farooqi</span></a>
+      <a class="header-github" href="../#work">All projects</a>
+    </div>
+  </header>
+  <main class="shell project-page">
+    <article>
+      <h1>MemTracker</h1>
+      <div class="project-summary">
+          <p>MemTracker lets users search camera footage by asking what happened. A Next.js dashboard connects RTSP cameras to MediaMTX for WebRTC playback. A FastAPI worker uses OpenCV and YOLO to detect people and objects, then records pickups, handoffs, and unattended objects as timestamped events in SQLite.</p>
+          <p>The chat assistant answers from the event log and links back to the camera and timestamp. The local demo returns <strong>00:02:08</strong> for an unattended bag. I tested the event engine with deterministic detection sequences so the tests could isolate the event rules.</p>
+      </div>
+    </article>
+    <section class="demo-event-list" aria-labelledby="events-heading">
+      <h2 id="events-heading">Sample event browser</h2>
+      <p>Search the four events from MemTracker’s demo fixture.</p>
+      <div class="event-filter" hidden>
+        <label for="event-query">Search sample events</label>
+        <input type="search" id="event-query" placeholder="Try backpack">
+        <p aria-live="polite" id="event-result-count"></p>
+      </div>
+      <ol>
+          <li data-event><strong>00:00:12</strong><span>person-1 entered the scene.</span></li>
+          <li data-event><strong>00:01:04</strong><span>person-2 entered the restricted zone.</span></li>
+          <li data-event><strong>00:02:08</strong><span>Backpack associated with person-2 was left unattended for 10 seconds.</span></li>
+          <li data-event><strong>00:03:03</strong><span>A different tracked person picked up the unattended backpack; suspected unauthorized removal.</span></li>
+      </ol>
+    </section>  </main>
+</body>
+</html>
