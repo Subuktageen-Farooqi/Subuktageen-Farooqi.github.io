@@ -3,27 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100e0d">
-  <title>Agentic CAE · Subuktageen Farooqi</title>
-  <link rel="icon" href="../portfolio-assets/monogram.png" type="image/png">
-  <link rel="stylesheet" href="../portfolio-assets/styles.css">
-  <link rel="stylesheet" href="../portfolio-assets/project-pages.css">
+  <meta name="theme-color" content="#151412">
+  <meta name="description" content="Explore a verified cantilever study and build your own beam calculation in the Agentic CAE workspace.">
+  <title>Agentic CAE · Structural workspace</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script src="./studio.js" type="module"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="shell header-layout">
-      <a class="wordmark" href="../"><span class="monogram" aria-hidden="true">SF</span><span>Subuktageen Farooqi</span></a>
-      <a class="header-github" href="../#work">All projects</a>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Agentic CAE</a>
+      <a class="portfolio-link" href="../#work">Portfolio <span aria-hidden="true">↗</span></a>
     </div>
   </header>
-  <main class="shell project-page">
-    <article>
-      <h1>Agentic CAE</h1>
-      <div class="project-summary">
-          <p>Our hackathon prototype turns a plain-language mechanical design brief into parametric CAD and a finite-element report. Local retrieval helps refine the brief, CadQuery builds the model, and headless FreeCAD checks the geometry. Gmsh meshes the part and CalculiX runs a linear static solve.</p>
-          <p>I worked on the core architecture, containerized CAD workers, local retrieval, and SQLite state. The Streamlit report brings geometry, displacement, and reaction forces together. Our cantilever result was within <strong>0.35%</strong> of the analytical tip displacement.</p>
+
+  <main class="shell" id="main">
+    <section class="intro" aria-labelledby="project-title">
+      <div>
+        <p class="project-type" id="project-type">Reference project</p>
+        <h1 id="project-title">Cantilever study</h1>
+        <p class="intro-description" id="project-description">A steel cantilever under a 100 N tip load, with a recorded FreeCAD FEM and CalculiX solve.</p>
       </div>
-    </article>
+      <div class="project-actions">
+        <button type="button" class="button secondary" id="reference-button" hidden>Open reference</button>
+        <button type="button" class="button primary" id="design-button">New design <span aria-hidden="true">+</span></button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <nav class="workflow" aria-label="Project workflow">
+        <p class="panel-label">Workflow</p>
+        <ol class="steps">
+          <li><button type="button" data-stage="brief"><span class="step-number" aria-hidden="true">01</span><span>Design brief</span></button></li>
+          <li><button type="button" data-stage="geometry"><span class="step-number" aria-hidden="true">02</span><span>CAD review</span></button></li>
+          <li><button type="button" data-stage="setup"><span class="step-number" aria-hidden="true">03</span><span>FEM setup</span></button></li>
+          <li><button type="button" data-stage="results" aria-current="step"><span class="step-number" aria-hidden="true">04</span><span>Results</span></button></li>
+        </ol>
+        <div class="workflow-note">
+          <p id="session-label">REFERENCE CASE</p>
+          <span id="session-note">Recorded FEM results with an interactive geometry preview.</span>
+        </div>
+      </nav>
+
+      <section class="viewer" aria-labelledby="viewer-title">
+        <header class="viewer-header">
+          <h2 id="viewer-title">Model viewer</h2>
+          <div class="view-tools" role="group" aria-label="Model view">
+            <button type="button" data-view="geometry" aria-pressed="true">Geometry</button>
+            <button type="button" data-view="setup" aria-pressed="false">Setup</button>
+            <button type="button" data-view="deflection" aria-pressed="false">Deflection</button>
+          </div>
+        </header>
+        <div class="viewport">
+          <canvas id="model" tabindex="0" aria-label="Interactive cantilever model. Use arrow keys to orbit, plus or minus to zoom, and Home to reset."></canvas>
+          <div class="model-label" aria-hidden="true"><span class="view-dot"></span><span id="mode-label">ISOMETRIC</span></div>
+          <div class="camera-tools" role="group" aria-label="Camera">
+            <button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" data-camera="reset" aria-label="Reset view" title="Reset view">↺</button>
+          </div>
+        </div>
+        <div class="viewer-footer">
+          <div class="legend" id="plot-legend"><span class="key solid"></span><span>Rectangular solid</span></div>
+          <span class="orbit-hint">Drag to orbit <span aria-hidden="true">·</span> mm</span>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-labelledby="inspector-title">
+        <header class="inspector-header">
+          <p class="panel-label" id="inspector-label">Results</p>
+          <h2 id="inspector-title">Static structural</h2>
+        </header>
+        <div id="inspector-content"></div>
+      </aside>
+    </div>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="evidence-heading">
+        <h2 id="evidence-title">From design brief to solver report</h2>
+        <p>Our hackathon prototype turns a plain-language design brief into parametric CAD and a finite-element report. Local retrieval helps refine the brief, CadQuery builds the model, and headless FreeCAD checks the geometry. Gmsh meshes the part and CalculiX runs a linear static solve.</p>
+        <p>I worked on the core architecture, containerized CAD workers, local retrieval, and SQLite state. The original Streamlit report brings geometry, displacement, and reaction forces together.</p>
+      </div>
+      <div class="evidence-notes">
+        <details>
+          <summary>Reference run and verification</summary>
+          <p>The reference used a 100 × 20 × 10 mm rectangular solid, generic steel with a Young’s modulus of 200 GPa, and a 100 N downward load on the free end. A 3 mm target mesh produced 7,761 nodes and 4,346 elements.</p>
+          <p>The solver reported 0.09964793 mm maximum displacement versus 0.10000 mm from Euler–Bernoulli beam theory. The support reaction balance residual was 3.89 × 10⁻¹⁰ N. These are preliminary single-mesh results.</p>
+        </details>
+        <details>
+          <summary>Camera and result views</summary>
+          <p>The viewer draws the model from its dimensions. Setup highlights the fixed and loaded end faces. Deflection shows a magnified Euler–Bernoulli curve calculated in the browser. The reference Results panel lists the recorded FEM metrics.</p>
+        </details>
+      </div>
+    </section>
   </main>
+
+  <footer class="shell page-footer"><a href="../#work">← All projects</a><span>Subuktageen Farooqi</span></footer>
+  <noscript><p class="shell">Enable JavaScript to use the workspace. The reference study is described below the viewer.</p></noscript>
 </body>
 </html>
